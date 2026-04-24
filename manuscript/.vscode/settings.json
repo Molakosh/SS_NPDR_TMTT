@@ -43,7 +43,7 @@
   ],
 
   "// Auto-clean intermediate files after successful build": "",
-  "latex-workshop.latex.autoClean.run": "onFailed",
+  "latex-workshop.latex.autoClean.run": "never",
   "latex-workshop.latex.clean.fileTypes": [
     "*.aux", "*.bbl", "*.blg", "*.idx", "*.ind", "*.lof", "*.lot",
     "*.out", "*.toc", "*.acn", "*.acr", "*.alg", "*.glg", "*.glo",

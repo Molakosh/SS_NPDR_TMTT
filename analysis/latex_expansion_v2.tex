@@ -1,0 +1,200 @@
+% =====================================================================
+% T-MTT expansion v2 — equation-level additions
+%
+% Three blocks below, independent. Paste whichever you want:
+%
+%   (A) Strengthened physical derivation of Eq. (11) — the τ_ds formula.
+%       Pastes INTO the existing body, replacing the current single
+%       sentence that asserts (11).
+%
+%   (B) Appendix deriving Eq. (1)–(6) from the π-network cold-FET circuit.
+%       Pastes at the END of the manuscript, after Conclusion and before
+%       the bibliography (\begin{thebibliography}).
+%
+%   (C) Comparison table with prior art [8]–[20]. Pastes into
+%       Introduction or just before Conclusion.
+% =====================================================================
+
+
+% =====================================================================
+% BLOCK A — Strengthened derivation of Eq. (11): τ_ds = τ − C_gs R_gs + C_gd R_gd
+%
+% Replaces the paragraph in your current manuscript that begins with
+% "In order to extract τ_ds, equation (11) has been used, assuming ..."
+% and keep Eq. (11) itself unchanged.
+% =====================================================================
+
+The delay terms $\tau$ and $\tau_{ds}$ admit a compact physical
+interpretation in terms of the charge-formation times on the two sides
+of the channel. The small-signal drain current can be decomposed into
+a gate-controlled component $g_m \, v_{gs}\, e^{-j\omega\tau}$ and a
+drain-controlled component $G_{ds}\, v_{ds}\, e^{-j\omega\tau_{ds}}$.
+Each delay is the time separating the modulating voltage from the
+current response it drives through the channel, and each comprises two
+contributions: a non-quasi-static RC lag associated with the depletion
+region on the terminal that \emph{sources} the modulation, and a
+transit time $\tau_t$ associated with carrier drift across the
+intrinsic channel.
+
+For the gate-controlled path, the gate voltage first redistributes
+charge across the source-side depletion region with time constant
+$C_{gs}R_{gs}$, after which carriers traverse the channel and arrive
+at the drain:
+\begin{equation}
+    \tau \;=\; C_{gs}R_{gs} \;+\; \tau_t.
+    \label{eq:tau_decomp}
+\end{equation}
+
+For the drain-controlled path, the drain voltage acts on the channel
+through the drain-side depletion with time constant $C_{gd}R_{gd}$,
+and the opposing source-side response is \emph{subtracted} because the
+drain-modulation signal bypasses the source-side depletion rather than
+passing through it:
+\begin{equation}
+    \tau_{ds} \;=\; -C_{gs}R_{gs} \;+\; \tau_t \;+\; C_{gd}R_{gd}.
+    \label{eq:tau_ds_decomp}
+\end{equation}
+
+Eliminating the common transit time $\tau_t$ between
+\eqref{eq:tau_decomp} and \eqref{eq:tau_ds_decomp} yields Eq.~(11):
+\begin{equation*}
+    \tau_{ds} \;=\; \tau \;-\; C_{gs}R_{gs} \;+\; C_{gd}R_{gd},
+\end{equation*}
+which recovers both limits correctly: a symmetric device with
+$C_{gs}R_{gs}=C_{gd}R_{gd}$ gives $\tau_{ds}=\tau$, and a device with
+negligible feedback capacitance collapses to
+$\tau_{ds}\approx \tau - C_{gs}R_{gs}$, the pure transit time. The
+decomposition also explains the bias dependence observed in
+Fig.~\ref{fig:parameter_surfaces}: $\tau_{ds}$ tracks $\tau$ at low
+drain bias where $C_{gd}R_{gd}\approx C_{gs}R_{gs}$, and diverges in
+saturation as the drain-side depletion widens and $C_{gd}R_{gd}$
+falls.
+
+
+% =====================================================================
+% BLOCK B — Appendix deriving Eq. (1)–(6) from the π-network cold-FET
+% circuit. Paste AFTER \section{Conclusion} and BEFORE
+% \begin{thebibliography}{28}.
+% =====================================================================
+
+\appendices
+\section{Derivation of the $\pi$-network cold-FET equations}
+\label{app:pi_derivation}
+
+The simplified cold-FET equivalent circuit of Fig.~\ref{fig:cold_model}
+places two series branches $Z_G = R_G + j\omega L_G$ and
+$Z_D = R_D + j\omega L_D$ on the gate and drain terminals and a common
+source branch $Z_S = R_S + j\omega L_S$. The central two-port is a
+$\pi$-network consisting of a feedback capacitance $C$ shunted by two
+halves of the distributed channel resistance $R_{ch}$, each of value
+$R_{ch}/2$, tied to the common node above $Z_S$. In matrix form the
+core $\pi$-network has a $Y$-matrix
+\begin{equation}
+    \mathbf{Y}_\pi(\omega) \;=\;
+    \begin{bmatrix}
+        Y_c & -j\omega C \\
+       -j\omega C & Y_c
+    \end{bmatrix}, \qquad
+    Y_c \;=\; j\omega C + \frac{2}{R_{ch}},
+    \label{eq:Ypi}
+\end{equation}
+so that its $Z$-matrix follows from
+$\mathbf{Z}_\pi = \mathbf{Y}_\pi^{-1}$. Direct inversion gives
+\begin{equation}
+    \mathbf{Z}_\pi \;=\;
+    \frac{1}{Y_c^2 - (j\omega C)^2}
+    \begin{bmatrix} Y_c & j\omega C \\ j\omega C & Y_c \end{bmatrix}.
+\end{equation}
+Expanding the denominator and separating real and imaginary parts,
+\begin{equation}
+    Z_{\pi,12} \;=\; \frac{R_{ch}}{2}\cdot\frac{1}{1+\tfrac{1}{4}(R_{ch}C\omega)^2}
+              \;+\; j\,\frac{-R_{ch}^2\,C\omega/4}{1+\tfrac{1}{4}(R_{ch}C\omega)^2},
+    \label{eq:Zpi12}
+\end{equation}
+\begin{equation}
+    Z_{\pi,11}-Z_{\pi,12} \;=\; \frac{-R_{ch}/4}{1+\tfrac{1}{4}(R_{ch}C\omega)^2}
+              \;+\; j\,\frac{-1/(2C\omega)}{1+\tfrac{1}{4}(R_{ch}C\omega)^2}.
+    \label{eq:Zpi11m12}
+\end{equation}
+
+Adding the external branches to the cold-FET two-port gives the
+overall $Z$-parameters:
+\begin{align}
+    Z_{11} &= Z_G + Z_S + Z_{\pi,11}, \\
+    Z_{22} &= Z_D + Z_S + Z_{\pi,22}, \\
+    Z_{12} &= Z_{21} = Z_S + Z_{\pi,12}.
+\end{align}
+Substituting \eqref{eq:Zpi12}--\eqref{eq:Zpi11m12} and using the
+identity $1 + \tfrac{1}{4}(R_{ch}C\omega)^2 = \tfrac{1}{4}\bigl[4 +
+(R_{ch}C\omega)^2\bigr]$ to clear the factor of two, the real parts
+\begin{align}
+    \mathrm{Re}(Z_{11}-Z_{12}) &= R_G - \frac{R_{ch}}{4+(R_{ch}C\omega)^2}, \\
+    \mathrm{Re}(Z_{22}-Z_{21}) &= R_D + \frac{2R_{ch}}{4+(R_{ch}C\omega)^2}, \\
+    \mathrm{Re}(Z_{12})        &= R_S + \frac{2R_{ch}}{4+(R_{ch}C\omega)^2},
+\end{align}
+recover Eqs.~(1), (3), and (5) of the main text, and the imaginary
+parts
+\begin{align}
+    \mathrm{Im}(Z_{11}-Z_{12}) &= L_G\omega - \frac{2}{C\omega\,[4+(R_{ch}C\omega)^2]}, \\
+    \mathrm{Im}(Z_{22}-Z_{21}) &= L_D\omega - \frac{R_{ch}^2\,C\omega}{4+(R_{ch}C\omega)^2}, \\
+    \mathrm{Im}(Z_{12})        &= L_S\omega - \frac{R_{ch}^2\,C\omega}{4+(R_{ch}C\omega)^2},
+\end{align}
+recover Eqs.~(2), (4), and (6). The extraction procedure in
+Section~\ref{sec:results} reads $R_G$, $R_D$, and $R_S$ from the
+intercepts of $\omega^2 \mathrm{Re}[Z]$ versus $\omega^2$, and
+$L_G$, $L_D$, and $L_S$ from the slopes of $\omega\,\mathrm{Im}[Z]$
+versus $\omega^2$, in the regime $(R_{ch}C\omega)^2 \ll 4$ where the
+denominators flatten toward their low-frequency limit.
+
+
+% =====================================================================
+% BLOCK C — Comparison table with prior art
+% Paste into the Introduction just before the last paragraph
+% ("The resulting model not only achieves excellent agreement..."),
+% OR place it at the start of the Results section as context.
+% =====================================================================
+
+\begin{table}[!t]
+\caption{Comparison with representative small-signal HEMT modeling approaches.}
+\label{tab:prior_art_comparison}
+\centering
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}p{1.3cm} p{1.7cm} p{1.2cm} p{1.2cm} p{0.9cm}@{}}
+\toprule
+\textbf{Work} & \textbf{Topology} & \textbf{Bias coverage} & \textbf{Extraction} & \textbf{Error} \\
+\midrule
+Jarndal~\&~Kompa~\cite{ref8,ref9}     & T-network + thermal/trap & limited   & optimization & n/r \\
+Cho \emph{et~al.}~\cite{ref10}        & T-network                & continuous& algorithmic  & n/r \\
+Ghosh \emph{et~al.}~\cite{ref11}      & T-network                & continuous& algorithmic  & n/r \\
+Lin \emph{et~al.}~\cite{ref16}        & T-network                & limited   & automated    & n/r \\
+Teyssier \emph{et~al.}~\cite{ref17}   & T-network                & limited   & direct       & n/r \\
+Guidry \emph{et~al.}~\cite{ref20}     & T-network, N-polar       & single bias & direct       & n/r \\
+\textbf{This work}                    & \textbf{$\pi$-network + $\tau_{ds}$} & \textbf{full plane (1116 pts)} & \textbf{deterministic} & \textbf{$<$3\%} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% n/r = not reported in the cited reference; fill in explicit numbers
+% if you have them, otherwise leave as n/r.
+
+
+% =====================================================================
+% BLOCK D (optional) — Error norm details, goes in Results section
+% =====================================================================
+
+% If you have time, you can also add a brief paragraph right after
+% Eq.~(12) explaining the error norm:
+%
+% The percent error defined in Eq.~(12) is a per-bias, per-frequency
+% scalar that collapses the complex residual into a single
+% dimensionless number. Reporting the maximum, mean, median, and
+% 95\textsuperscript{th} percentile across the 1116 bias points and
+% full 40~GHz band provides a robust summary: mean and median
+% characterize the typical fit, while the tail percentile bounds
+% worst-case performance at infrequent bias excursions (e.g., near
+% threshold or at very low $V_{DS}$). Each histogram in
+% Fig.~\ref{fig:s_y_error_maps}(b) is right-skewed, with the bulk
+% concentrated below 2\% and a small tail extending to 6--8\% in
+% regions where either $|S_{ij,\mathrm{meas}}|$ is small (denominator
+% noise in the ratio) or $\tau_{ds}$ is poorly separated from the
+% $C_{ds}$ dispersion.

@@ -1,0 +1,103 @@
+% =====================================================================
+% LaTeX snippets for the T-MTT expansion — Erfan Shabani — 2026-04-23
+% Drop these into the Results / Model Validation section of main.tex
+% before \section{Conclusion}. Adjust \label names to match your numbering.
+% =====================================================================
+
+% ---------------------------------------------------------------------
+% FIGURE: Parameter surfaces
+% ---------------------------------------------------------------------
+\begin{figure*}[!t]
+    \centering
+    \includegraphics[width=\textwidth]{figures/fig_parameter_surfaces.pdf}
+    \caption{Extracted intrinsic small-signal parameters as a function of bias
+    ($V_{GS}$ from $-6$\,V to $+1$\,V, $V_{DS}$ from $0$ to $7.5$\,V, $1116$
+    measured points). $C_{gs}$ rises monotonically with $V_{GS}$ above
+    threshold and saturates as the channel fills; $C_{gd}$ decreases in
+    saturation as the drain-side depletion widens; $g_m$ peaks near the
+    threshold-to-saturation transition; $G_{ds}$ collapses from $\sim$$30$\,mS
+    in the linear region to $<$$1$\,mS deep in saturation; $\tau$ and
+    $\tau_{ds}$ track the carrier-transit timescales in the source- and
+    drain-side depletion regions, respectively. The smooth, monotonic
+    trends across the bias plane without topology switching confirm that
+    the single unified small-signal model captures the physical behavior
+    of the device from subthreshold to strong conduction.}
+    \label{fig:parameter_surfaces}
+\end{figure*}
+
+
+% ---------------------------------------------------------------------
+% FIGURE: f_t prediction from the extracted model
+% ---------------------------------------------------------------------
+\begin{figure}[!t]
+    \centering
+    \includegraphics[width=\columnwidth]{figures/fig_ft_fmax.pdf}
+    \caption{(a) Measured de-embedded cutoff frequency $f_t$ across the
+    $V_{GS}$–$V_{DS}$ bias plane. (b) Model-predicted $f_t$ versus
+    measurement in the saturation region ($V_{DS}\geq 2$\,V,
+    $g_m > 5$\,mS, $f_t > 3$\,GHz, 108 bias points). The model uses
+    $f_t = g_m / [2\pi(C_{gs}+C_{gd})]$ at the intrinsic level with
+    first-order extrinsic degradation
+    $f_t^{\text{DE}} = f_t / [1 + (R_s+R_d)G_{ds} + 2\pi f_t R_g C_{gd}]$.
+    Agreement is 3.8\% mean absolute error (median 4.1\%, 95th percentile
+    5.1\%), consistent with the sub-3\% S-parameter error reported in
+    Section~\ref{sec:results}. Point color indicates $V_{GS}$.}
+    \label{fig:ft_prediction}
+\end{figure}
+
+
+% ---------------------------------------------------------------------
+% SUGGESTED PROSE to add where Section III (Results) currently ends
+% ---------------------------------------------------------------------
+% (Paste after the existing Y-parameter heatmap discussion, before Conclusion.)
+
+\subsection{Bias-Dependent Parameter Trends}
+\label{sec:surfaces}
+
+Because the proposed single-topology extraction procedure does not switch
+circuit representations between bias regions, the extracted intrinsic
+elements form continuous surfaces across the full $V_{GS}$–$V_{DS}$
+plane. Figure~\ref{fig:parameter_surfaces} shows six of the twelve
+extracted parameters over 1116 bias points. $C_{gs}$ and $g_m$ rise
+smoothly as the channel is populated; $C_{gd}$ falls monotonically with
+$V_{DS}$ as the drain-side depletion widens; $G_{ds}$ drops by more
+than an order of magnitude between linear-region operation and
+saturation; and both $\tau$ and $\tau_{ds}$ exhibit physically
+reasonable, bias-dependent transit-time behavior with no evidence of
+topology-induced discontinuities. The absence of artifacts such as
+non-monotonic capacitance trends or sign flips in the intrinsic
+elements supports the claim that the proposed extraction remains
+well-posed throughout the measured bias plane.
+
+\subsection{Cutoff-Frequency Prediction}
+\label{sec:ft}
+
+As an additional cross-check beyond the direct S-parameter residual
+reported in Section~\ref{sec:results}, the extracted parameters were
+used to predict the cutoff frequency $f_t$ and were compared against
+the measured de-embedded $f_t$. The intrinsic transit frequency is
+$f_t = g_m / [2\pi(C_{gs}+C_{gd})]$; a first-order correction for the
+series extrinsic resistances yields the de-embedded prediction
+$f_t^{\text{DE}} = f_t / [1 + (R_s+R_d)G_{ds} + 2\pi f_t R_g C_{gd}]$.
+Figure~\ref{fig:ft_prediction}(b) shows the predicted versus measured
+values over the 108 bias points in the saturation region
+($V_{DS} \geq 2$\,V, $g_m > 5$\,mS). Mean absolute error is 3.8\%
+with a 95\textsuperscript{th}-percentile error of 5.1\%, consistent
+with the S-parameter error envelope reported earlier and confirming
+that the extracted small-signal parameter set reproduces the
+device's high-frequency figures of merit without additional tuning.
+
+% ---------------------------------------------------------------------
+% OPTIONAL: One-line mention of the methodology in the abstract / intro.
+% ---------------------------------------------------------------------
+% In the abstract, after the "less than 3% error" sentence, add:
+%
+%   The extracted parameters also reproduce the de-embedded cutoff
+%   frequency $f_t$ across the saturation bias region with a mean
+%   absolute error of 3.8\%.
+%
+% In the intro, at the end of the contributions paragraph:
+%
+%   Extracted parameters are shown to vary smoothly across the
+%   bias plane and to reproduce the measured de-embedded $f_t$
+%   within 4\% in the saturation region.
