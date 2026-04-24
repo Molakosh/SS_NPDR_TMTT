@@ -1,0 +1,436 @@
+\newcommand{\CLASSINPUTtoptextmargin}{0.75in}%
+\newcommand{\CLASSINPUTbottomtextmargin}{1in}%
+\newcommand{\CLASSINPUTinnersidemargin}{0.63in}%
+\newcommand{\CLASSINPUToutersidemargin}{0.63in}%
+\documentclass[conference,10pt,letterpaper]{IEEEtran}
+\IEEEoverridecommandlockouts
+% The preceding line is only needed to identify funding in the first footnote. If that is unneeded, please comment it out.
+\usepackage{multirow}
+\usepackage[none]{hyphenat}
+\usepackage{dblfloatfix}% fix to allow page-wide floats at bottom of page
+\usepackage{comment}
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{algorithmic}
+\usepackage{graphicx}
+\usepackage{subcaption}
+\usepackage{textcomp}
+\usepackage{xcolor}
+\usepackage{circuitikz}
+\usepackage[utf8]{inputenc}
+\usepackage{textgreek}
+\usetikzlibrary{circuits}
+\usepackage{siunitx} % Optional but useful for labeling with units
+\usepackage{hyperref}
+\usepackage{placeins}
+\usepackage{t1enc}% allows access to various special characters
+\usepackage{times}% change font to Nimbus Roman (based on Times Roman)
+\input{IMS_modify_IEEEtran_18b_CTAN_V7}
+\newcommand{\IMSeventname}{IMS}    
+\begin{document}
+\raggedbottom
+\title{\IMSeventname\ Small-Signal Model for N-Polar GaN MISHEMTs Incorporating Delay in Output Conductance with Record Accuracy Across the Bias Plane}
+% To set the flag to Blind Review mode, simply uncomment the next line
+\IMSthispaperforblindreview
+% or to set the flag to Final Paper mode (with author block visible) then
+% simply uncomment the next line:
+%\IMSthispaperforfinalpublication
+%
+\IMSauthor{%
+%
+\IMSauthorblockNAME{% Author Names
+Erfan Shabani\IMSauthorrefmark{\#*1},
+Sorena Shadzinavaz\IMSauthorrefmark{\#*2},
+Oguz Odabasi\IMSauthorrefmark{\#3},
+Tanmay Chavan\IMSauthorrefmark{*4},
+Matt Guidry\IMSauthorrefmark{*5},
+Elaheh Ahmadi\IMSauthorrefmark{*6}
+}% end of \IMSauthorblockNAME
+\\%
+%
+\IMSauthorblockAFFIL{% Author Affiliations
+\IMSauthorrefmark{\#}Department of Electrical and Computer Engineering, University of California, Los Angeles, USA\\
+\IMSauthorrefmark{*}Department of Electrical and Computer Engineering, University of California, Santa Barbara, USA
+}% end of \IMSauthorblockAFFIL
+\\%
+%
+\IMSauthorblockEMAIL{% Author Emails
+\{\IMSauthorrefmark{1}erfanshabani, \IMSauthorrefmark{2}sorenashadzi, \IMSauthorrefmark{3}oguzodabasi\}@ucla.edu, \{\IMSauthorrefmark{4}tanmaychavan, \IMSauthorrefmark{5}mguidry, \IMSauthorrefmark{6}elaheh\}@ucsb.edu
+}% end of \IMSauthorblockEMAIL
+%
+}% end of \IMSauthor
+%
+% Next we make the title/author block using the information defined above.
+\maketitle
+%
+% ABSTRACT paragraph.
+%
+\begin{abstract}
+This work presents a small-signal model for N-polar Deep Recess AlGaN/GaN MISHEMTs that accurately represents device behavior across all bias conditions using only measured S-parameters. The model introduces a time delay in the drain--source conductance to capture the finite response of charge transport in the channel, which helps resolve common nonphysical artifacts such as negative extracted $C_{ds}$. A $\pi$-type cold-FET extraction method is used to determine extrinsic parasitics with improved accuracy, while all model parameters are obtained directly and deterministically, without iterative fitting. The model achieves less than 3\% error between measured and simulated S-parameters up to 40~GHz, demonstrating excellent agreement across the full $V_{GS}$--$V_{DS}$ plane. The approach provides a compact, physically meaningful foundation for future large-signal and circuit-level modeling of N-polar GaN MISHEMTs.
+\end{abstract}
+\begin{IEEEkeywords}
+Bias-dependent modeling, Delay modeling, GaN MISHEMT, N-polar GaN, Small-signal modeling, S-parameter extraction
+\end{IEEEkeywords}
+\section{Introduction}
+N-polar GaN HEMTs have attracted considerable interest for millimeter-wave (mm-wave) applications due to their intrinsic advantages~\cite{ref1,ref2,ref3}. 
+The reversed polarization direction naturally provides a back-barrier effect that enhances electron confinement and enables the formation of low-resistance ohmic contacts~\cite{ref1}. Moreover, N-polar GaN HEMT structures can accommodate a relatively thick GaN cap layer, which can effectively suppress surface trapping and mitigate 
+current dispersion while reducing access resistance through enhanced two-dimensional electron gas (2DEG) density in the access region~\cite{ref3}. These combined 
+advantages have allowed N-polar deep-recess (NPDR) GaN HEMTs to achieve state-of-the-art power densities efficiencies across the 10--94~GHz bands, underscoring 
+their potential for high-frequency power amplification~\cite{ref4,ref5,ref6,ref7}.Despite these advances, accurate modeling of NPDR devices remains challenging. Traditional small-signal models often rely on empirical fitting, while foundational work by Jarndal and Kompa~\cite{ref8,ref9} and subsequent extensions addressing self-heating and trapping effects have provided key improvements. In this work, we present a \textbf{small-signal model} for NPDR GaN MISHEMTs that eliminates the need for changing the circuit topology across different bias regions~\cite{ref10,ref11,ref12}. The proposed model maintains a consistent equivalent-circuit structure from subthreshold to strong conduction, ensuring physical continuity of all intrinsic and extrinsic parameters.Unlike region-dependent approaches that employ separate cold-FET and hot-FET topologies~\cite{ref13,ref14,ref15}, the proposed model maintains a single, unified topology across the entire bias plane. Also, in contrast to other reported work ~\cite{ref16,ref17,ref18,ref19,ref20} that often requires iterative fitting or manual adjustments, our extraction procedure is \textbf{fully algorithmic} and operates directly on measured S-parameters, enabling reproducible and scalable parameter extraction across a wide bias plane. The resulting model not only achieves excellent agreement with measured data, but also provides meaningful bias-dependent trends suitable for both small-signal and large-signal compact modeling frameworks.
+\section{Materials and Methods}
+\subsection{Device Structure}
+The device under test (DUT) used in this study is a N-polar AlGaN/GaN MISHEMT with $L_{GS} = 400 nm$, $L_{GD} = 1.2 um$ and $L_{G} = 500 nm$. A schematic cross-section of the device is shown in Fig.~\ref{fig:device_and_pads}(a). The epistructure is grown on a semi-insulating SiC substrate by metal-organic chemical vapor deposition. The epitaxial structure includes a 12 nm unintentionally doped GaN channel, a 2.6 nm AlGaN cap, and a 47 nm GaN-cap layer. A 5.6 nm HfSiO dielectric is used as the gate insulator. Gate and ohmic electrodes were defined using Pt/Au and Ti/Au metal stacks, respectively. More details on device fabrication can be found in \cite{ref21,ref22}.
+
+\subsection{Measurement Setup}
+
+S-parameter measurements were performed using a Keysight PNA-X network analyzer from 0.5~GHz to 40~GHz. The DUT was measured across 1116 bias points ($V_g$ going from -6 V to +1 V by 0.2 V steps and $V_{ds}$ from 0 V to 7 V by a step size of 0.1 V from 0 V to 2 V with a step size of 0.5 V from 2 V to 7 V which is the saturated region). Open and short test structures (Fig.~\ref{fig:device_and_pads}(b) were fabricated on the same wafer to facilitate accurate de-embedding of the pad parasitics as explained in \cite{ref23}.
+
+\begin{figure}[ht]
+    \centering
+    \begin{subfigure}[b]{0.25\textwidth}
+        \includegraphics[width=\textwidth]{device structure.png}
+        \caption{}
+        \label{fig:device_schematic} 
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.2\textwidth}
+        \includegraphics[width=\textwidth]{DE_Pads.png}
+        \caption{}
+        \label{fig:deembedding_pads}
+    \end{subfigure}
+    \caption{(a) Schematic cross-section of the N-polar AlGaN/GaN MISHEMT structure and (b) OPEN and SHORT pad structures for de-embedding.}
+    \label{fig:device_and_pads}
+\end{figure}
+
+\subsection{Small Signal Parameters Extraction}
+\begin{figure}[ht]
+\begin{subfigure}[b]{0.48\textwidth}
+\begin{circuitikz}[scale=0.53, transform shape]
+% Source rail (horizontal line across)
+\draw (0,0) -- (16,0);
+\node at (-0.3,0) {S};
+\node at (16.3,0) {S};
+% Gate node (left), Drain node (right)
+\node at (-0.3,6) (G) {G};
+\node at (16.3,6) (D) {D};
+\draw (0,6) -- ++(1.5,0)
+         to[L, l=$L_{G}$] ++(1.2,0)
+         -- ++(0.5,0)
+         to[R, l=$R_{G}$] ++(1.2,0)
+         -- ++(3,0)
+         to[C, l=$C$] ++(1.2,0)
+         -- ++(0.8,0)
+         -- ++(2.2,0)
+         to[R, l=$R_{D}$] ++(1.2,0)
+         -- ++(0.5,0)
+         to[L, l=$L_{D}$] ++(1.2,0)
+         -- ++(1.5,0)
+         ;
+% Rs, Ls
+\draw (8.05,0) -- ++(0,0.2)
+         to[L, l=$l_{s}$] ++(0,1.2)
+         -- ++(0,0.5)
+         to[R, l=$R_{s}$] ++(0,1.2)
+         -- ++(0,0.4)         
+         ;
+\draw (8.05,3.5) -- ++(-2.15, 0)
+         -- ++(0, 0.5)
+         to[C, l=$C$] ++(0, 1.2)
+         -- ++(0, 0.8)
+         ;
+\draw (8.05,3.5) -- ++(2.15, 0)
+         -- ++(0, 0.5)
+         to[R, l=$R_{ch}$] ++(0, 1.2)
+         -- ++(0, 0.8)
+         ;
+\end{circuitikz}
+\caption{}
+\label{fig:cold_model}
+\end{subfigure}
+\begin{subfigure}[b]{0.48\textwidth}
+\begin{circuitikz}[scale=0.53, transform shape]
+% Source rail (horizontal line across)
+\draw (0,0) -- (16,0);
+\node at (-0.3,0) {S};
+\node at (16.3,0) {S};
+% Gate node (left), Drain node (right)
+\node at (-0.3,6) (G) {G};
+\node at (16.3,6) (D) {D};
+% Cgd and Rg in series from G to D
+\draw (0,6) -- ++(1.5,0)
+         to[L, l=$L_{G}$] ++(1.2,0)
+         to[R, l=$R_{G}$] ++(1.2,0)
+         -- ++(2.0,0)
+         to[C, l=$C_{gd}$] ++(1.2,0)
+         to[R, l=$R_{gd}$] ++(1.2,0)
+         -- ++(4.5,0)
+         to[R, l=$R_{D}$] ++(1.2,0)
+         to[L, l=$L_{D}$] ++(1.2,0)
+         --(16,6);
+\draw (5.5, 6) -- ++ (0, 1.2)
+         -- ++(1.15,0)
+         to[R, l=$G_{gd}$] ++(1.2,0)
+         -- ++(1.15,0)
+         -- ++(0, -1.2);
+\draw (4.2,3) -- ++(0,0.9)
+         to[R, l=$G_{gs}$] ++(0,1.2)
+         -- (4.2,6);
+\draw (5.5,3) -- ++(0,0.2)
+         to[R, l=$R_{gs}$] ++(0,1.2)
+         -- ++(0,0.2)
+         to[C, l=$C_{gs}$] ++(0,1.2)
+         -- (5.5,6);
+\draw (10.5,6) -- ++(0,-0.9)
+         to[american current source] ++(0,-1.2)
+         -- (10.5,3);
+\node at (11.2,5.2) {$\scriptstyle\mathbf{G_{ds} e^{-j \omega \tau_{ds}}}$};
+\draw (9,6) -- ++(0,-0.9)
+         to[american current source] ++(0,-1.2)
+         -- (9,3);
+\node at (9.7,5.2) {$\scriptstyle\mathbf{g_{m} e^{-j \omega \tau}}$};
+\draw (12.4,6) -- ++(0,-0.2)
+         to[R, l=$R_{ds}$] ++(0,-1.2)
+         -- ++(0,-0.2)
+         to[C, l=$C_{ds}$] ++(0,-1.2)
+         -- (12.4,3);
+\draw (4.2,3) -- (12.4,3);
+% Rs, Ls
+\draw (8.05,0) -- ++(0,0.2)
+         to[L, l=$L_{s}$] ++(0,1.2)
+         -- ++(0,0.2)
+         to[R, l=$R_{s}$] ++(0,1.2)
+         -- (8.05,3);
+% Extrinsic Caps
+%\draw (0.9,0) -- ++(0,2.4)
+%         to[C, l=$C_{m,GS}$] ++(0,1.2)
+%         -- (0.9,8);
+%\draw (15.1,0) -- ++(0,2.4)
+%         to[C, l=$C_{m,DS}$] ++(0,1.2)
+%         -- (15.1,8);
+%\draw (0.9,8) -- ++(6.5,0)
+%         to[C, l=$C_{m,GD}$] ++(1.2,0)
+%         -- (15.1,8);
+\end{circuitikz}
+\caption{}
+\label{fig:full_model}
+\end{subfigure}
+\caption{(a): Simplified equivalent circuit used for cold-FET extraction in ON-state. (b): Full small-signal equivalent circuit used for parameter extraction and modeling.}
+\end{figure}
+\subsubsection{Extrinsic Parameters Extraction}
+A key distinction of this work from previously reported methods is the use of a $\pi$-network rather than a $T$-network simplified equivalent circuit in the cold-FET region for extrinsic parameter extraction as shown in Fig.\ref{fig:cold_model}. The $\pi$-network provides a configuration more consistent with the small-signal model of the device under operation. The series extrinsic parameters can be extracted and de-embedded using the following equations:
+
+\begin{align}
+\mathrm{Re}(Z_{11}-Z_{12}) 
+&= R_G - \frac{R_{ch}}{4 + (R_{ch} C \omega)^2} \label{eq:RE1} \\[8pt]
+%
+\mathrm{Im}(Z_{11}-Z_{12}) 
+&= L_G\omega - \frac{2}{C\omega\,\left[4 + (R_{ch} C \omega)^2\right]} \label{eq:IM1} \\[12pt]
+%
+\mathrm{Re}(Z_{22}-Z_{21}) 
+&= R_D + \frac{2R_{ch}}{4 + (R_{ch} C \omega)^2} \label{eq:RE2} \\[8pt]
+%
+\mathrm{Im}(Z_{22}-Z_{21}) 
+&= L_D\omega - \frac{R_{ch}^2 C \omega}{4 + (R_{ch} C \omega)^2} \label{eq:IM2} \\[12pt]
+%
+\mathrm{Re}(Z_{12}) 
+&= R_S + \frac{2R_{ch}}{4 + (R_{ch} C \omega)^2} \label{eq:RE12} \\[8pt]
+%
+\mathrm{Im}(Z_{12}) 
+&= L_S\omega - \frac{R_{ch}^2 C \omega}{4 + (R_{ch} C \omega)^2} \label{eq:IM12}
+\end{align}
+
+In conventional Ga-polar GaN HEMTs, the Schottky gate enables extrinsic parasitic extraction using DC or RF measurements under strong forward bias ~\cite{ref24}. However, N-polar GaN HEMTs typically employ an MIS gate to suppress leakage, making such forward-bias methods impractical due to dielectric breakdown. Alternatively, others ~\cite{ref25,ref26,ref27} have used extrinsic device Z-parameters to determine $R_S$ and $R_D$ at various bias conditions following a method described by Lee et al. ~\cite{ref25}. In Lee’s method, $R_{ch}$ is extracted from TLM measurements. In an NPDR GaN MISHEMT, however, the sheet resistance beneath the gate differs from that obtained through TLM due to the removal of the GaN cap in the recessed gate region. Therefore, in this work, $R_S + R_D + R_{ch}$ was first extracted by combining the slopes of the real and imaginary components of $(Z_{12})$ and $(Z_{22} - Z_{12})$, as shown in Fig.~\ref{fig:res_extract}. The sum $R_S + R_D$ was then independently determined from TLM data, and $R_{ch}$ was obtained by subtraction. Once $R_{ch}$ was calculated, $R_S$ and $R_D$ were extracted using (1), assuming $R_{ch}^2C^2 \omega^2 \ll 1$.
+
+\begin{figure}[ht]
+    \includegraphics[width=0.48\textwidth]{resistance_extraction.png}
+    \caption{Extraction of resistances}
+    \label{fig:res_extract} 
+\end{figure}
+
+\subsubsection{Intrinsic Parameters Extraction}
+The model includes all relevant parasitic and intrinsic components observed in a N-polar deep-recess GaN MISHEMT. Fig.~\ref{fig:full_model} shows the full equivalent circuit used for extraction and simulation.
+The intrinsic small signal model used in this work is based on a conventional HEMT equivalent circuit structure, comprising intrinsic capacitances ($C_{gs}$, $C_{gd}$, $C_{ds}$), transconductance $g_m$, and output conductance $G_{ds}$, along with resistances ($R_{gs}$, $R_{gs}$, $R_{ds}$).
+Once the pad and extrinsic parasitics are removed, most of 
+the intrinsic parameters can be obtained by applying well-known 
+extraction methods~\cite{ref28} to the measured data using the following equations:
+
+\begin{equation}
+\scalebox{0.90}{$
+    Y_{11} + Y_{12} = \frac{R_{gs}(C_{gs}\omega)^2}{1 + (R_{gs}C_{gs}\omega)^2} + \frac{j\omega C_{gs}}{1+(R_{gs}C_{gs}\omega )^2}+G_{gs}
+    \label{eq:gs}
+$}
+\end{equation}
+
+\begin{equation}
+\scalebox{0.90}{$
+    -Y_{12} = \frac{R_{gd}(C_{gd}\omega)^2}{1 + (R_{gd}C_{gd}\omega)^2} + \frac{j\omega C_{gd}}{1+(R_{gd}C_{gd}\omega )^2}+G_{gd}
+    \label{eq:gd}
+$}
+\end{equation}
+
+\begin{equation}
+\scalebox{0.90}{$
+    Y_{21} =g_me^{-j\omega {\tau}} -  \frac{R_{gd}(C_{gd}\omega)^2}{1 + (R_{gd}C_{gd}\omega)^2} - \frac{j\omega C_{gd}}{1+(R_{gd}C_{gd}\omega )^2}-G_{gd}
+    \label{eq:gm}
+$}
+\end{equation}
+
+\begin{equation}
+\scalebox{0.90}{$
+    Y_{ds} = Y_{22}+Y_{12} = \frac{R_{ds}(C_{ds}\omega)^2}{1 + (R_{ds}C_{ds}\omega)^2} + \frac{j\omega C_{ds}}{1+(R_{ds}C_{ds}\omega )^2}+G_{ds}e^{-j\omega {\tau}_{ds}}
+    \label{eq:ds}
+$}
+\end{equation}
+
+To account for physical effects not captured in conventional modeling approaches, a delay term was introduced in the conductive response of the drain–source port. As Eq.~(\ref{eq:ds}) indicates, the delay in $G_{ds}$ also appears as a linear term in $\mathrm{Im}\{Y_{ds}\}$ to the first order of $\omega\tau_{ds}$. Therefore, if this delay is not included, $C_{ds}$ can be underestimated or even extracted as a negative value.
+In order to extract $\tau_{ds}$, equation \eqref{eq:tau} has been used, assuming the delay in output conductance is mainly due to charge formation at the edge of the depleted region close to the drain side of the channel and $\tau$ is mainly due to charge formation close to the source side of the channel.
+
+\begin{equation}
+\scalebox{1}{$
+    \tau_{ds} = \tau - C_{gs}R_{gs} + C_{gd}R_{gd}
+    \label{eq:tau}
+$}
+\end{equation}
+%
+\section{Results and Model Validation}
+\begin{figure}[!t]
+    \centering
+    % --- S-parameters ---
+    \begin{subfigure}{\linewidth}
+        \centering
+        \includegraphics[width=\textwidth]{Validations/totalS.jpg}
+        
+        \caption{}
+        \label{fig:sparam_error_maps}
+    \end{subfigure}
+
+    \begin{subfigure}{\linewidth}
+        \centering
+        \includegraphics[width=\textwidth]{Validations/allHisto.png}
+        
+        \caption{}
+        \label{fig:Histogram}
+    \end{subfigure}
+
+
+    % --- Y-parameters ---
+    \begin{subfigure}{\linewidth}
+        \centering
+        \includegraphics[width=\textwidth]{Validations/totalY.jpg}
+        
+        \caption{}
+        \label{fig:yparam_error_maps}
+    \end{subfigure}
+
+    \caption{(a): Bias-dependent residual error maps for $S$-parameters. ($S_{11}$ top-left, $S_{12}$ top-right, $S_{21}$ bottom-left, $S_{22}$ bottom-right), (b): S-parameters error histogram ($S_{11}$ top-left, $S_{12}$ top-right, $S_{21}$ bottom-left, $S_{22}$ bottom-right), (c): Residual error maps for intrinsic admittance matrix elements. ($Y_{11}$ top-left, $Y_{12}$ top-right, $Y_{21}$ bottom-left, $Y_{22}$ bottom-right).}
+    \label{fig:s_y_error_maps}
+\end{figure}
+The proposed small signal model was validated by comparing the simulated S-parameters with the measured data in the entire $V_{\mathrm{GS}}$–$V_{\mathrm{DS}}$ bias plane. All parameters were extracted deterministically using cold-FET and frequency-domain techniques, without further empirical tuning. The model accuracy was evaluated through percent-error heatmaps of both S-parameters and intrinsic Y-parameters.
+\subsection{Residual Error Heatmaps Across Bias}
+At each bias point, the complex deviation between the measured and modeled S- and Y-parameters was converted into a normalized percent error:
+\begin{equation}
+    \text{Error}_{ij}(\%) = 100 \times \frac{|X_{ij,\mathrm{meas}} - X_{ij,\mathrm{model}}|}{|X_{ij,\mathrm{meas}}|}
+\end{equation}
+where $X_{ij}$ refers to $S_{ij}$ or $Y_{ij}$. The error map and its associated histogram for 
+S-parameters are presented in Fig.~\ref{fig:sparam_error_maps} and Fig.~\ref{fig:Histogram}, respectively. The corresponding error map for the Y-parameters is shown in Fig.~\ref{fig:yparam_error_maps}, where the color scale ranges from green (0\% error) to red (10\% error).
+The model achieves below 2–3\% error across of the operational space in all S-parameters, validating the accuracy of the extrinsic and intrinsic extraction methods. In the Y-parameter domain, the model performs similarly well for most matrix elements. However, $Y_{22}$ exhibits slightly higher error in a few bias regions. This arises from a fundamental ambiguity: the imaginary and real parts of $Y_{22}$ are simultaneously shaped by $C_{ds}$, $R_{ds}$, and the delay term $\tau_{ds}$. Since these parameters affect overlapping components of the response, their contributions cannot be uniquely isolated. In regions where $G_{ds}$ is small, $\tau_{ds}$ becomes difficult to distinguish from the dispersive effects of $C_{ds}$ and $R_{ds}$.
+
+
+
+\section{Conclusion}
+
+The modeling approach presented in this work addresses several common limitations in  small-signal modeling of NPDR GaN HEMTs. By employing a $\pi-network$ cold-FET methodology and introducing a delay in $G_{ds}$, we extracted compact and physically interpretable parameters across the full bias plane.
+
+The residual error heatmaps across the $V_{\mathrm{GS}}$–$V_{\mathrm{DS}}$ space demonstrate that the model maintains sub-3\% error in all S-parameters over the majority of the operational range. A Slightly elevated error in $Y_{22}$ was observed and attributed to the physical inseparability of $C_{ds}$, $R_{ds}$, and $\tau_{ds}$. All three influence the same regions of the admittance matrix, making their individual contributions difficult to isolate in regions where $G_{ds}$ is small. Improving the separation of these effects — particularly enabling more accurate extraction of $\tau_{ds}$ — is an important area for future refinement.
+Finally, the structure and methodology presented here lay a strong foundation for the development of large-signal models based on the same parameter framework.
+
+\begin{thebibliography}{28}
+
+\bibitem{ref1}
+S.~Mohanty, K.~Khan, E.~Ahmadi, \emph{et al.}, ``N-polar GaN: Epitaxy, properties, and device applications,'' \emph{Prog. Quantum Electron.}, 2023, pp.~100450.
+
+\bibitem{ref2}
+M.~Wong, U.~Mishra, \emph{et al.}, ``Chapter Nine -- N-polar III-nitride transistors,'' in \emph{Semiconductors and Semimetals}, 2019, pp.~329--395.
+
+\bibitem{ref3}
+E.~Akso, K.~Khan, H.~Collins, B.~Wang, R.~Hamwey, T.~Chavan, C.~Clymore, W.~Li, O.~Odabasi, M.~Guidry, \emph{et al.}, ``Recent advancements in N-polar GaN HEMT technology,'' \emph{Crystals}, 2025.
+
+\bibitem{ref4}
+E.~Akso, \emph{et al.}, ``Record D-band performance from prematched N-polar GaN-on-sapphire transistor with 2 W/mm and 10.6\% PAE at 132 GHz,'' \emph{IEEE Microw. Wireless Compon. Lett.}, vol.~34, no.~4, pp.~395--398, Apr.~2024.
+
+\bibitem{ref5}
+H.~Collins, \emph{et al.}, ``N-polar GaN MISHEMT with bias-insensitive linearity at 30 GHz,'' \emph{IEEE Microw. Wireless Compon. Lett.}, vol.~34, no.~3, pp.~287--290, Mar.~2024.
+
+\bibitem{ref6}
+E.~Akso, \emph{et al.}, ``Schottky barrier gate N-polar GaN-on-sapphire deep recess HEMT with record 10.5 dB linear gain and 50.2\% PAE at 94 GHz,'' \emph{IEEE Microw. Wireless Compon. Lett.}, vol.~34, no.~2, pp.~183--186, Feb.~2024.
+
+\bibitem{ref7}
+B.~Romanczyk, M.~Guidry, A.~Chini, T.~Cheng, and U.~Mishra, ``Demonstration of constant 8 W/mm power density at 10, 30, and 94 GHz in state-of-the-art millimeter-wave N-polar GaN MISHEMTs,'' \emph{IEEE Trans. Electron Devices}, vol.~65, no.~1, pp.~45--50, Jan.~2018.
+
+\bibitem{ref8}
+A.~Jarndal and G.~Kompa, ``A new small-signal modeling approach applied to GaN devices,'' \emph{IEEE Trans. Microw. Theory Techn.}, vol.~53, no.~11, pp.~3440--3448, Nov.~2005.
+
+\bibitem{ref9}
+A.~Jarndal and G.~Kompa, ``Large-signal model for AlGaN/GaN HEMTs accurately predicts trapping- and self-heating-induced dispersion and intermodulation distortion,'' \emph{IEEE Trans. Electron Devices}, vol.~54, no.~11, pp.~2830--2836, Nov.~2007.
+
+\bibitem{ref10}
+M.~J.~Cho, S.~Lee, and T.~Kim, ``A bias-dependent small-signal model for GaN HEMTs with continuous parameter extraction,'' \emph{IEEE Trans. Microw. Theory Techn.}, vol.~62, no.~10, pp.~2343--2351, Oct.~2014.
+
+\bibitem{ref11}
+N.~Ghosh, R.~Coffie, and A.~Platzker, ``A scalable and bias-continuous small-signal model for GaN HEMTs,'' in \emph{Proc. IEEE MTT-S Int. Microw. Symp.}, San Francisco, CA, USA, 2016, pp.~1--4.
+
+\bibitem{ref12}
+J.~Jarndal and M.~A.~Khan, ``An improved small-signal model for AlGaN/GaN HEMTs valid from pinch-off to saturation,'' \emph{IEEE Trans. Electron Devices}, vol.~55, no.~11, pp.~2989--2996, Nov.~2008.
+
+\bibitem{ref13}
+J.~C.~Pedro and S.~A.~Maas, ``A comparative overview of nonlinear transistor models for RF applications,'' \emph{IEEE Trans. Microw. Theory Techn.}, vol.~53, no.~4, pp.~1150--1163, Apr.~2005.
+
+\bibitem{ref14}
+E.~Ngoya and N.~Qu\'er\'e, ``State-of-the-art of RF and microwave transistor modeling for circuit simulation,'' \emph{IEEE Trans. Microw. Theory Techn.}, vol.~62, no.~11, pp.~2588--2603, Nov.~2014.
+
+\bibitem{ref15}
+Y.~Cordier, P.~Bouysse, T.~M{\"a}ntyniemi, and J.~Detchprohm, ``Small-signal equivalent circuit modeling of GaN-on-SiC HEMTs under various bias conditions,'' \emph{IEEE Trans. Microw. Theory Techn.}, vol.~64, no.~1, pp.~58--67, Jan.~2016.
+
+\bibitem{ref16}
+F.~Lin, C.~Bayram, and M.~F.~Chang, ``Automated extraction of small-signal equivalent circuit parameters for GaN HEMTs,'' \emph{IEEE Trans. Microw. Theory Techn.}, vol.~66, no.~1, pp.~156--164, Jan.~2018.
+
+\bibitem{ref17}
+J.~P.~Teyssier, R.~Qu\'er\'e, and E.~Ngoya, ``Direct extraction of small-signal equivalent-circuit parameters for microwave transistors,'' \emph{IEEE Trans. Microw. Theory Techn.}, vol.~52, no.~2, pp.~600--606, Feb.~2004.
+
+\bibitem{ref18}
+S.~Ghosh, A.~Chakraborty, V.~Sriram, and U.~Radhakrishna, ``ASM-HEMT: Industry standard GaN HEMT model for power and RF applications (Invited),'' \emph{TechConnect Briefs}, vol.~4, pp.~67--70, 2018.
+
+\bibitem{ref19}
+U.~Radhakrishna, M.~Haque, A.~Nainani, and T.~Palacios, ``MIT virtual source GaNFET-RF compact model for GaN HEMTs: From device physics to RF frontend circuit design and validation,'' in \emph{Proc. IEEE Int. Electron Devices Meeting (IEDM)}, 2014, pp.~11.6.1--11.6.4.
+
+\bibitem{ref20}
+M.~Guidry, B.~Romanczyk, A.~Chini, and U.~Mishra, ``Small-signal model extraction of mm-wave N-polar GaN MIS-HEMT exhibiting record performance: Analysis of gain and validation by 94 GHz load-pull,'' in \emph{Proc. IEEE MTT-S Int. Microw. Symp.}, 2016, pp.~1--4.
+
+\bibitem{ref21}
+O.~Odabasi, S.~Mohanty, K.~Khan, E.~Ahmadi, \emph{et al.}, ``N-polar GaN deep recess HEMT with atomic layer deposition HfO$_2$ as gate insulator,'' \emph{IEEE Trans. Electron Devices}, 2023, pp.~4572--4577.
+
+\bibitem{ref22}
+O.~Odabasi, M.~I.~Khan, K.~Khan, and E.~Ahmadi, ``Demonstration of normally-off N-polar GaN deep recess HEMT,'' \emph{IEEE Microw. Wireless Compon. Lett.}, vol.~34, pp.~1335--1338, 2024.
+
+\bibitem{ref23}
+M.~C.~A.~M.~Koolen, J.~A.~M.~Geelen, and M.~P.~J.~G.~Versleijen, ``An improved de-embedding technique for on-wafer high-frequency characterization,'' in \emph{Proc. Bipolar Circuits Technol. Meeting}, 1991, pp.~188--191.
+
+\bibitem{ref24}
+E.~Chigeava, W.~Walthes, D.~Wiegner, M.~Gr{\"o}zing, F.~Schaich, N.~Wieser, and M.~Berroth, ``Determination of small-signal parameters of GaN-based HEMTs,'' in \emph{Proc. Cornell High Performance Devices Conf.}, Ithaca, NY, USA, Aug.~2000, pp.~115--122.
+
+\bibitem{ref25}
+S.~Lee, H.~K.~Yu, C.~S.~Kim, J.~G.~Koo, and K.~S.~Nam, ``A novel approach to extracting small-signal model parameters of silicon MOSFETs,'' \emph{IEEE Microw. Guided Wave Lett.}, vol.~7, no.~3, pp.~75--77, Mar.~1997.
+
+\bibitem{ref26}
+J.~P.~Raskin, G.~Dambrine, and R.~Gillon, ``Direct extraction of the series equivalent circuit parameters for the small-signal model of SOI MOSFETs,'' \emph{IEEE Microw. Guided Wave Lett.}, vol.~7, no.~12, pp.~408--410, Dec.~1997.
+
+\bibitem{ref27}
+S.~Manohar, A.~Pham, and N.~Evers, ``Direct determination of the bias-dependent series parasitic elements in SiC MESFETs,'' \emph{IEEE Trans. Microw. Theory Techn.}, vol.~51, no.~2, pp.~597--600, Feb.~2003.
+
+\bibitem{ref28}
+B.~Hughes and P.~J.~Tasker, ``Bias dependence of the MODFET intrinsic model element values at microwave frequencies,'' \emph{IEEE Trans. Electron Devices}, vol.~36, no.~10, pp.~2267--2273, Oct.~1989.
+
+\end{thebibliography}
+
+\end{document}
+

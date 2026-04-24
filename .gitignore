@@ -1,0 +1,51 @@
+# --- LaTeX build outputs (any depth) ---
+*.aux
+*.bbl
+*.blg
+*.brf
+*.fdb_latexmk
+*.fls
+*.idx
+*.ilg
+*.ind
+*.lof
+*.log
+*.lot
+*.nav
+*.out
+*.snm
+*.synctex.gz
+*.synctex(busy)
+*.synctex.gz(busy)
+*.toc
+*.run.xml
+*.xdv
+
+# --- Compiled PDFs ---
+# The paper PDF is regenerable, so don't track it. If you want snapshots, attach
+# manually or use a release on GitHub. Comment this out if you DO want to track.
+manuscript/*.pdf
+manuscript/**/*.pdf
+
+# Keep the originals in manuscript/ (Overleaf drop / reference PDFs) — opt back in
+# by listing them here:
+# !manuscript/reference_pdfs/
+
+# --- Editor / OS junk ---
+.DS_Store
+Thumbs.db
+*.swp
+*~
+.idea/
+.vscode/*.log
+
+# --- Data snapshots ---
+# data/ is a frozen snapshot of 2_SmallSignal/results/DR3_R2C3_L6T6 — big,
+# binary, regenerable from the main Modeling/ tree. Don't bloat the paper repo
+# with it. If you change your mind, remove this line.
+data/
+
+# --- Temp / local ---
+build/
+out/
+tmp/

@@ -1,0 +1,126 @@
+{
+  "// ---- LaTeX Workshop ----": "",
+
+  "latex-workshop.latex.autoBuild.run": "onSave",
+  "latex-workshop.latex.recipe.default": "latexmk",
+  "latex-workshop.latex.recipes": [
+    {
+      "name": "latexmk",
+      "tools": ["latexmk"]
+    },
+    {
+      "name": "pdflatex -> bibtex -> pdflatex*2",
+      "tools": ["pdflatex", "bibtex", "pdflatex", "pdflatex"]
+    }
+  ],
+  "latex-workshop.latex.tools": [
+    {
+      "name": "latexmk",
+      "command": "latexmk",
+      "args": [
+        "-synctex=1",
+        "-interaction=nonstopmode",
+        "-file-line-error",
+        "-pdf",
+        "%DOC%"
+      ]
+    },
+    {
+      "name": "pdflatex",
+      "command": "pdflatex",
+      "args": [
+        "-synctex=1",
+        "-interaction=nonstopmode",
+        "-file-line-error",
+        "%DOC%"
+      ]
+    },
+    {
+      "name": "bibtex",
+      "command": "bibtex",
+      "args": ["%DOCFILE%"]
+    }
+  ],
+
+  "// Auto-clean intermediate files after successful build": "",
+  "latex-workshop.latex.autoClean.run": "onFailed",
+  "latex-workshop.latex.clean.fileTypes": [
+    "*.aux", "*.bbl", "*.blg", "*.idx", "*.ind", "*.lof", "*.lot",
+    "*.out", "*.toc", "*.acn", "*.acr", "*.alg", "*.glg", "*.glo",
+    "*.gls", "*.ist", "*.fls", "*.log", "*.fdb_latexmk", "*.snm",
+    "*.nav", "*.synctex.gz", "*.run.xml"
+  ],
+
+  "// PDF preview split to the side": "",
+  "latex-workshop.view.pdf.viewer": "tab",
+
+  "// SyncTeX (Ctrl+click in PDF jumps to source, Ctrl+Alt+J jumps PDF to cursor)": "",
+  "latex-workshop.synctex.afterBuild.enabled": true,
+
+  "// Don't ask every time which root file to use": "",
+  "latex-workshop.latex.rootFile.doNotPrompt": true,
+
+  "// ---- Editor tweaks for writing prose ----": "",
+
+  "[latex]": {
+    "editor.wordWrap": "on",
+    "editor.wrappingIndent": "indent",
+    "editor.tabSize": 2,
+    "editor.insertSpaces": true,
+    "editor.suggestSelection": "recentlyUsedByPrefix",
+    "editor.formatOnSave": false
+  },
+
+  "// Git: keep line endings stable cross-machine": "",
+  "files.eol": "\n",
+  "files.trimTrailingWhitespace": true,
+  "files.insertFinalNewline": true,
+
+  "// ---- Spell check (optional — uncomment if you install the extension) ----": "",
+  "// Install: Code Spell Checker (streetsidesoftware.code-spell-checker)": "",
+  "cSpell.words": [
+    "ABCD",
+    "AlGaN",
+    "biber",
+    "BibTeX",
+    "biblatex",
+    "Cgd",
+    "Cgs",
+    "Cds",
+    "coldfet",
+    "deembed",
+    "deembedding",
+    "DUT",
+    "fmax",
+    "GaN",
+    "Gds",
+    "HEMT",
+    "HEMTs",
+    "HfSiO",
+    "IEEEtran",
+    "Jarndal",
+    "Kompa",
+    "Lg",
+    "Ls",
+    "Ld",
+    "MISHEMT",
+    "MISHEMTs",
+    "MODFET",
+    "mmwave",
+    "mmWave",
+    "NPDR",
+    "passivity",
+    "pinchoff",
+    "Rgd",
+    "Rgs",
+    "Rds",
+    "Rch",
+    "s2p",
+    "subthreshold",
+    "synctex",
+    "UCSB",
+    "Vds",
+    "Vgs",
+    "Verilog"
+  ]
+}
